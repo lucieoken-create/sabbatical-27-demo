@@ -16,6 +16,10 @@ The globe isn’t a 3D model. It’s a flat NASA map of the Earth that the code 
 
 It’s plain HTML, CSS and JavaScript with no build step. From this folder, run `python3 -m http.server 4790`, then open http://127.0.0.1:4790/.
 
+## Hosting
+
+Vercel publishes whatever is on `main`. The settings live in [vercel.json](vercel.json): no build step, and headers that ask search engines not to list the page.
+
 ## Change it
 
 | To change | Start here |
