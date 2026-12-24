@@ -4,6 +4,8 @@
 
 A shareable copy of a private group trip guide. Follow each traveler on the departure board, spin the globe, compare the weather and check off a packing list.
 
+[Open the live demo](https://sabbatical-27-demo.vercel.app/)
+
 ![The departure board beside a spinning globe, with the temperature line for each stop below](docs/departures.jpg)
 
 Travelers, dates, flights, home cities, stays, restaurants and reservations are made up. The design, seasonal weather averages and packing advice come from the original guide.
