@@ -141,12 +141,35 @@ function laundryNote(n){
   'Both Tokyo stays have in-room washers and dryers. The Niseko hotel has coin laundry in the basement.'
  ][-2-n]
 }
+// Public comparison only. The fictional travelers have no assigned airlines.
+function baggageGauge(){
+ const examples=[
+  ['JAL · domestic',3,'Shorter roller, 22 lb across both cabin items and 44 lb total checked.'],
+  ['Virgin Australia · domestic',2,'Keep the roller under 17.6 lb and the suitcase within 55 in total.'],
+  ['Air New Zealand',2,'Use a shorter roller weighing 15 lb or less.'],
+  ['JAL · international',2,'Use a shorter roller and keep both cabin items within 22 lb combined.'],
+  ['United',0,'Fits the example as packed.'],
+  ['Delta',0,'Fits the example as packed.'],
+  ['American Airlines',0,'Fits the example as packed.']
+ ];
+ const expanded=dg.open&&$('#bagGauge')?.open;
+ return `<details id="bagGauge" class="looks" ${expanded?'open':''}>
+ <summary>Baggage allowances ${icon('next',16)}</summary>
+ <h3>Which airlines are most restrictive?</h3>
+ <p>Compare a 22 × 14 × 9 in roller weighing 20 lb, a 4 lb purse and a 27 × 19 × 12 in suitcase weighing 50 lb.</p>
+ <p>Each bar means one change to the size or weight of your carry-on or checked bag. More bars mean stricter limits.</p>
+ <ul>${examples.map(([airline,score,tip])=>`<li>
+ <div><b>${escapeHtml(airline)}</b><span class="gaugeBars" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=score?'filled':''}"></i>`).join('')}</span><span>${score}/4</span></div>
+ <small>${escapeHtml(tip)}</small></li>`).join('')}</ul>
+ <p><small>Sample Economy comparison for all demo travelers. Check your ticket for included bags, fees and exact limits.</small></p>
+ </details>`;
+}
 function packPane(local){
  let n=local?now:scope,keys=gearFor(n,person);gear=[];
  let checklist=keys.map(k=>`<h3 class="groupname">${kit[k][0]}</h3>`+kit[k].slice(1).map((item,j)=>{let id=person+'-'+k+'-'+j;gear.push(id);return `<label class="checkline"><input type="checkbox" data-check="${id}" ${prefs.packed[id]?'checked':''}><span>${item}</span></label>`}).join('')).join('');
  let title=local?localnav('localpack'):heads(n<-1?scopeName(n)+' packing list':'Packing list');
  let selected=n>=0?stops[n]:null;
- return title+personPicker(local)+(!local?`<select class="sel" aria-label="Filter packing list by country or stop"><option value="-1">All ${person>=0?people[person]+'’s ':''}stops</option><optgroup label="Countries">${countries.map((c,k)=>person<0||partyByCountry[k].includes(person)?`<option value="${countryScope(k)}" ${n===countryScope(k)?'selected':''}>${c} · all stops</option>`:'').join('')}</optgroup><optgroup label="Stops">${stops.map((v,i)=>person<0||v.crew.includes(person)?`<option value="${i}" ${n===i?'selected':''}>${stopName(i)} · ${when(i)}</option>`:'').join('')}</optgroup></select>`:'')+whatToWear(n)+(selected?`<p class="packTip"><strong>Bag tip</strong> ${selected.tip}</p>`:'')+`<div class="bar"><strong>${person<0?'Group checklist':people[person]+'’s checklist'}</strong><span id="count" role="status"></span></div><div class="meter"><i></i></div><p><small><span id="storage">${storageMessage()}</span> The group and each traveler have separate lists.</small></p>`+checklist+`<div class="packBottom"><button class="outline" data-do="export">${icon('list',17)}Copy list</button><button class="outline" data-do="pass">Make route card</button><button class="bare" data-do="reset">${askReset?'Confirm reset':'Reset visible items'}</button></div>`+(local?`<button data-do="packing" class="bare orange">See full packing list</button>`:'')+notice('When to wash',laundryNote(n))
+ return title+personPicker(local)+(!local?`<select class="sel" aria-label="Filter packing list by country or stop"><option value="-1">All ${person>=0?people[person]+'’s ':''}stops</option><optgroup label="Countries">${countries.map((c,k)=>person<0||partyByCountry[k].includes(person)?`<option value="${countryScope(k)}" ${n===countryScope(k)?'selected':''}>${c} · all stops</option>`:'').join('')}</optgroup><optgroup label="Stops">${stops.map((v,i)=>person<0||v.crew.includes(person)?`<option value="${i}" ${n===i?'selected':''}>${stopName(i)} · ${when(i)}</option>`:'').join('')}</optgroup></select>`:'')+whatToWear(n)+baggageGauge()+(selected?`<p class="packTip"><strong>Bag tip</strong> ${selected.tip}</p>`:'')+`<div class="bar"><strong>${person<0?'Group checklist':people[person]+'’s checklist'}</strong><span id="count" role="status"></span></div><div class="meter"><i></i></div><p><small><span id="storage">${storageMessage()}</span> The group and each traveler have separate lists.</small></p>`+checklist+`<div class="packBottom"><button class="outline" data-do="export">${icon('list',17)}Copy list</button><button class="outline" data-do="pass">Make route card</button><button class="bare" data-do="reset">${askReset?'Confirm reset':'Reset visible items'}</button></div>`+(local?`<button data-do="packing" class="bare orange">See full packing list</button>`:'')+notice('When to wash',laundryNote(n))
 }
 function tally(){if(!$('#count'))return;let count=gear.filter(k=>prefs.packed[k]).length;$('#count').textContent=count+' / '+gear.length+' packed';$('.meter i').style.transform='scaleX('+count/Math.max(gear.length,1)+')'}
 async function listFile(btn){
